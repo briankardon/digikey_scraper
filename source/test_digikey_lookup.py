@@ -113,14 +113,14 @@ class TestFindVariation:
     def test_fallback_no_target(self):
         product = SAMPLE_PRODUCT["Product"]
         var = find_variation(product)
-        # Should return first non-marketplace variation with pricing
-        assert var["DigiKeyProductNumber"] == "475-BP104FAS-ZTR-ND"
+        # Should return the non-marketplace variation with the lowest MOQ
+        assert var["DigiKeyProductNumber"] == "475-BP104FAS-ZCT-ND"
 
     def test_fallback_unknown_target(self):
         product = SAMPLE_PRODUCT["Product"]
         var = find_variation(product, "NONEXISTENT-ND")
-        # Falls back to first non-marketplace variation with pricing
-        assert var["DigiKeyProductNumber"] == "475-BP104FAS-ZTR-ND"
+        # Falls back to the non-marketplace variation with the lowest MOQ
+        assert var["DigiKeyProductNumber"] == "475-BP104FAS-ZCT-ND"
 
     def test_empty_variations(self):
         product = {"ProductVariations": []}

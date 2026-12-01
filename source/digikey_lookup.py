@@ -231,12 +231,12 @@ def find_variation(product, target_dk_pn=None):
         for var in variations:
             if var.get("DigiKeyProductNumber") == target_dk_pn:
                 return var
-    # Fallback: first non-marketplace variation with pricing
-    for var in variations:
-        if not var.get("MarketPlace", False):
-            pricing = var.get("StandardPricing", [])
-            if pricing:
-                return var
+    # Fallback: the non-marketplace variation with pricing that has the lowest
+    # minimum order quantity (normally Cut Tape rather than a full reel).
+    candidates = [var for var in variations
+                  if not var.get("MarketPlace", False) and var.get("StandardPricing")]
+    if candidates:
+        return min(candidates, key=lambda var: var.get("MinimumOrderQuantity") or 1)
     return variations[0] if variations else {}
 
 
@@ -346,6 +346,11 @@ def parse_max(value):
 
 
 def main():
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):
+            pass
     parser = argparse.ArgumentParser(
         description="Look up DigiKey product info by part number."
     )
